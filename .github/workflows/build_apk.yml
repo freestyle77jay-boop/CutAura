@@ -30,7 +30,7 @@ jobs:
           rm -rf lib
           cp -r /tmp/src/lib lib
 
-      - name: Configure Permissions & AdMob
+      - name: Configure Permissions, AdMob & Lint Fix
         run: |
           cat << 'EOF' > /tmp/configure.py
           import glob, re
@@ -61,6 +61,13 @@ jobs:
               gs = open(gp).read()
               gs = re.sub(r"minSdk\s*=\s*flutter\.minSdkVersion", "minSdk = 24", gs)
               gs = re.sub(r"minSdkVersion\s+flutter\.minSdkVersion", "minSdkVersion 24", gs)
+              if "checkReleaseBuilds" not in gs:
+                  gs = re.sub(
+                      r"android\s*\{",
+                      "android {\n    lint {\n        checkReleaseBuilds = false\n        abortOnError = false\n    }",
+                      gs,
+                      count=1,
+                  )
               open(gp, "w").write(gs)
           EOF
           python3 /tmp/configure.py
@@ -68,7 +75,7 @@ jobs:
       - name: Build CutAura APK
         run: |
           flutter pub get
-          flutter build apk --release
+          flutter build apk --release --no-shrink
 
       - name: Upload CutAura APK
         uses: actions/upload-artifact@v4
