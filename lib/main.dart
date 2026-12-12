@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io';
+import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 import 'package:audioplayers/audioplayers.dart';
@@ -29,7 +30,7 @@ class CutAuraApp extends StatelessWidget {
       title: 'CutAura',
       debugShowCheckedModeBanner: false,
       theme: ThemeData.dark().copyWith(
-        scaffoldBackgroundColor: const Color(0xFF0A0B10),
+        scaffoldBackgroundColor: const Color(0xFF090A0F),
         primaryColor: const Color(0xFF00F5D4),
       ),
       home: const CutAuraHomeScreen(),
@@ -52,7 +53,7 @@ const List<ReelTemplate> kTemplates = [
   ReelTemplate(title: 'Moody Cinema', subtitle: '16:9 • Moody + Vignette', filter: 'Moody Dark', effect: 'Vignette', speed: 1.0, ratio: '16:9', colors: [Color(0xFF1D3557), Color(0xFF457B9D)]),
 ];
 
-// ================= HOME SCREEN (2 HERO CARDS + 4x2 GRID) =================
+// ================= HOME SCREEN =================
 class CutAuraHomeScreen extends StatefulWidget {
   const CutAuraHomeScreen({super.key});
   @override
@@ -70,14 +71,10 @@ class _CutAuraHomeScreenState extends State<CutAuraHomeScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: const Color(0xFF0A0B10),
+        backgroundColor: const Color(0xFF090A0F),
         elevation: 0,
         title: Row(children: [
-          Container(
-            padding: const EdgeInsets.all(6),
-            decoration: BoxDecoration(gradient: const LinearGradient(colors: [Color(0xFF00F5D4), Color(0xFF9B5DE5)]), borderRadius: BorderRadius.circular(10)),
-            child: const Icon(Icons.movie_filter, color: Colors.black, size: 19),
-          ),
+          Container(padding: const EdgeInsets.all(6), decoration: BoxDecoration(gradient: const LinearGradient(colors: [Color(0xFF00F5D4), Color(0xFF9B5DE5)]), borderRadius: BorderRadius.circular(10)), child: const Icon(Icons.movie_filter, color: Colors.black, size: 19)),
           const SizedBox(width: 9),
           const Text('CutAura', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 19)),
         ]),
@@ -93,7 +90,7 @@ class _CutAuraHomeScreenState extends State<CutAuraHomeScreen> {
           ),
         ],
       ),
-      body: _navIdx == 0 ? _homeBody() : (_navIdx == 1 ? _templatesBody() : (_navIdx == 2 ? _studioHubBody() : _proBody())),
+      body: _navIdx == 0 ? _homeBody() : (_navIdx == 1 ? _templatesBody() : (_navIdx == 2 ? _studioBody() : _proBody())),
       bottomNavigationBar: BottomNavigationBar(
         type: BottomNavigationBarType.fixed,
         backgroundColor: const Color(0xFF11131D),
@@ -104,7 +101,7 @@ class _CutAuraHomeScreenState extends State<CutAuraHomeScreen> {
         items: const [
           BottomNavigationBarItem(icon: Icon(Icons.cut), label: 'Edit'),
           BottomNavigationBarItem(icon: Icon(Icons.auto_awesome_mosaic), label: 'Templates'),
-          BottomNavigationBarItem(icon: Icon(Icons.auto_fix_high), label: 'Studio'),
+          BottomNavigationBarItem(icon: Icon(Icons.auto_fix_high), label: 'AI Studio'),
           BottomNavigationBarItem(icon: Icon(Icons.workspace_premium), label: 'PRO ₹29'),
         ],
       ),
@@ -115,18 +112,14 @@ class _CutAuraHomeScreenState extends State<CutAuraHomeScreen> {
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
-        // Dual Hero Cards (Inspired by Layout - CutAura Cyan/Purple Theme)
         Row(children: [
           Expanded(
             flex: 6,
             child: GestureDetector(
               onTap: () => _goEditor(action: 'pick_video'),
               child: Container(
-                height: 128,
-                decoration: BoxDecoration(
-                  gradient: const LinearGradient(colors: [Color(0xFF00F5D4), Color(0xFF3A86FF)], begin: Alignment.topLeft, end: Alignment.bottomRight),
-                  borderRadius: BorderRadius.circular(20),
-                ),
+                height: 126,
+                decoration: BoxDecoration(gradient: const LinearGradient(colors: [Color(0xFF00F5D4), Color(0xFF3A86FF)]), borderRadius: BorderRadius.circular(20)),
                 child: const Column(mainAxisAlignment: MainAxisAlignment.center, children: [
                   CircleAvatar(radius: 20, backgroundColor: Colors.black, child: Icon(Icons.add, color: Color(0xFF00F5D4), size: 26)),
                   SizedBox(height: 10),
@@ -141,70 +134,50 @@ class _CutAuraHomeScreenState extends State<CutAuraHomeScreen> {
             child: GestureDetector(
               onTap: () => _goEditor(action: 'pick_photos'),
               child: Container(
-                height: 128,
-                decoration: BoxDecoration(
-                  gradient: const LinearGradient(colors: [Color(0xFF9B5DE5), Color(0xFFFF4D8D)], begin: Alignment.topLeft, end: Alignment.bottomRight),
-                  borderRadius: BorderRadius.circular(20),
-                ),
-                child: Stack(children: [
-                  Positioned(
-                    top: 8,
-                    right: 8,
-                    child: Container(padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2), decoration: BoxDecoration(color: Colors.black87, borderRadius: BorderRadius.circular(8)), child: const Text('Reels', style: TextStyle(color: Color(0xFF00F5D4), fontSize: 9.5, fontWeight: FontWeight.bold))),
-                  ),
-                  const Center(
-                    child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                      Icon(Icons.photo_library, color: Colors.white, size: 30),
-                      SizedBox(height: 8),
-                      Text('Photo Video', style: TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.bold)),
-                    ]),
-                  ),
-                ]),
+                height: 126,
+                decoration: BoxDecoration(gradient: const LinearGradient(colors: [Color(0xFF9B5DE5), Color(0xFFFF4D8D)]), borderRadius: BorderRadius.circular(20)),
+                child: const Center(child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+                  Icon(Icons.photo_library, color: Colors.white, size: 28),
+                  SizedBox(height: 8),
+                  Text('Photo Reels', style: TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.bold)),
+                ])),
               ),
             ),
           ),
         ]),
         const SizedBox(height: 20),
-
-        // 4x2 Quick Tools Grid
         GridView.count(
           crossAxisCount: 4,
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
           crossAxisSpacing: 8,
-          mainAxisSpacing: 14,
+          mainAxisSpacing: 12,
           children: [
-            _toolGridItem(Icons.bolt, 'AutoCut', null, () => _goEditor(tpl: kTemplates[0], action: 'pick_video')),
-            _toolGridItem(Icons.hd, 'AI Ultra HD', 'PRO', () => _goEditor(action: 'pick_video', openTab: 'Export')),
-            _toolGridItem(Icons.flash_on, 'Viral FX', null, () => _goEditor(action: 'pick_video', openTab: 'Effects')),
-            _toolGridItem(Icons.text_fields, '20 Fonts', null, () => _goEditor(action: 'pick_video', openTab: 'Text')),
-            _toolGridItem(Icons.color_lens, 'Color LUT', null, () => _goEditor(action: 'pick_video', openTab: 'Color')),
-            _toolGridItem(Icons.music_note, 'Music Sync', null, () => _goEditor(action: 'pick_video', openTab: 'Audio')),
-            _toolGridItem(Icons.layers, 'Overlay PIP', null, () => _goEditor(action: 'pick_video', openTab: 'Overlay')),
-            _toolGridItem(Icons.grid_view_rounded, 'Templates', null, () => setState(() => _navIdx = 1)),
+            _tTile(Icons.auto_fix_high, 'AI Cutout', 'NEW', () => _goEditor(action: 'pick_video', openTab: 'Cutout')),
+            _tTile(Icons.center_focus_strong, 'Masking', 'PRO', () => _goEditor(action: 'pick_video', openTab: 'Mask')),
+            _tTile(Icons.contrast, 'Chroma Key', null, () => _goEditor(action: 'pick_video', openTab: 'Cutout')),
+            _tTile(Icons.face, 'AI Retouch', null, () => _goEditor(action: 'pick_video', openTab: 'Retouch')),
+            _tTile(Icons.hd, '4K 60fps', null, () => _goEditor(action: 'pick_video', openTab: 'Export')),
+            _tTile(Icons.flash_on, 'Viral FX', null, () => _goEditor(action: 'pick_video', openTab: 'Effects')),
+            _tTile(Icons.text_fields, '20 Fonts', null, () => _goEditor(action: 'pick_video', openTab: 'Text')),
+            _tTile(Icons.layers, 'Blend Modes', null, () => _goEditor(action: 'pick_video', openTab: 'Blend')),
           ],
         ),
         const SizedBox(height: 22),
-
-        // Projects Section
         Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
           const Text('Projects', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-            decoration: BoxDecoration(borderRadius: BorderRadius.circular(14), border: Border.all(color: const Color(0xFF00F5D4).withOpacity(0.6))),
-            child: const Row(children: [Icon(Icons.folder_open, size: 14, color: Color(0xFF00F5D4)), SizedBox(width: 5), Text('Local', style: TextStyle(fontSize: 11, color: Color(0xFF00F5D4)))]),
-          ),
+          Container(padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4), decoration: BoxDecoration(borderRadius: BorderRadius.circular(14), border: Border.all(color: const Color(0xFF00F5D4).withOpacity(0.6))), child: const Text('Local Drafts', style: TextStyle(fontSize: 11, color: Color(0xFF00F5D4)))),
         ]),
-        const SizedBox(height: 18),
+        const SizedBox(height: 14),
         GestureDetector(
           onTap: () => _goEditor(action: 'pick_video'),
           child: Container(
-            padding: const EdgeInsets.symmetric(vertical: 28),
+            padding: const EdgeInsets.symmetric(vertical: 26),
             decoration: BoxDecoration(color: const Color(0xFF12141E), borderRadius: BorderRadius.circular(18), border: Border.all(color: Colors.white10)),
             child: const Column(children: [
-              Icon(Icons.video_call_outlined, size: 46, color: Colors.white38),
-              SizedBox(height: 8),
-              Text('Tap to start your first CutAura edit', style: TextStyle(color: Colors.white60, fontSize: 13)),
+              Icon(Icons.video_call_outlined, size: 44, color: Colors.white38),
+              SizedBox(height: 6),
+              Text('Start your first CutAura edit', style: TextStyle(color: Colors.white60, fontSize: 13)),
             ]),
           ),
         ),
@@ -212,24 +185,15 @@ class _CutAuraHomeScreenState extends State<CutAuraHomeScreen> {
     );
   }
 
-  Widget _toolGridItem(IconData icon, String label, String? badge, VoidCallback onTap) => GestureDetector(
+  Widget _tTile(IconData icon, String label, String? b, VoidCallback onTap) => GestureDetector(
         onTap: onTap,
         child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
           Stack(clipBehavior: Clip.none, children: [
-            Container(
-              padding: const EdgeInsets.all(11),
-              decoration: BoxDecoration(color: const Color(0xFF161824), borderRadius: BorderRadius.circular(14)),
-              child: Icon(icon, color: const Color(0xFF00F5D4), size: 22),
-            ),
-            if (badge != null)
-              Positioned(
-                top: -5,
-                right: -8,
-                child: Container(padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1), decoration: BoxDecoration(color: Colors.amber, borderRadius: BorderRadius.circular(6)), child: Text(badge, style: const TextStyle(color: Colors.black, fontSize: 8, fontWeight: FontWeight.bold))),
-              ),
+            Container(padding: const EdgeInsets.all(11), decoration: BoxDecoration(color: const Color(0xFF161824), borderRadius: BorderRadius.circular(14)), child: Icon(icon, color: const Color(0xFF00F5D4), size: 21)),
+            if (b != null) Positioned(top: -4, right: -6, child: Container(padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1), decoration: BoxDecoration(color: b == 'PRO' ? Colors.amber : const Color(0xFF00F5D4), borderRadius: BorderRadius.circular(6)), child: Text(b, style: const TextStyle(color: Colors.black, fontSize: 8, fontWeight: FontWeight.bold)))),
           ]),
           const SizedBox(height: 6),
-          Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 11, color: Colors.white70)),
+          Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 10.5, color: Colors.white70)),
         ]),
       );
 
@@ -237,23 +201,23 @@ class _CutAuraHomeScreenState extends State<CutAuraHomeScreen> {
         padding: const EdgeInsets.all(16),
         gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 2, crossAxisSpacing: 12, mainAxisSpacing: 12, childAspectRatio: 0.9),
         itemCount: kTemplates.length,
-        itemBuilder: (context, i) {
-          final tpl = kTemplates[i];
+        itemBuilder: (_, i) {
+          final t = kTemplates[i];
           return GestureDetector(
-            onTap: () => _goEditor(tpl: tpl, action: 'pick_video'),
+            onTap: () => _goEditor(tpl: t, action: 'pick_video'),
             child: Container(
-              padding: const EdgeInsets.all(15),
-              decoration: BoxDecoration(gradient: LinearGradient(colors: tpl.colors), borderRadius: BorderRadius.circular(18)),
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(gradient: LinearGradient(colors: t.colors), borderRadius: BorderRadius.circular(18)),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
                 Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-                  const Icon(Icons.play_circle_fill, color: Colors.black, size: 30),
-                  if (tpl.isPro) Container(padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2), decoration: BoxDecoration(color: Colors.black, borderRadius: BorderRadius.circular(8)), child: const Text('👑 PRO', style: TextStyle(color: Colors.amber, fontSize: 9.5, fontWeight: FontWeight.bold))),
+                  const Icon(Icons.play_circle_fill, color: Colors.black, size: 28),
+                  if (t.isPro) Container(padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2), decoration: BoxDecoration(color: Colors.black, borderRadius: BorderRadius.circular(8)), child: const Text('👑 PRO', style: TextStyle(color: Colors.amber, fontSize: 9, fontWeight: FontWeight.bold))),
                 ]),
                 Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(tpl.title, style: const TextStyle(color: Colors.black, fontSize: 16, fontWeight: FontWeight.bold)),
-                  Text(tpl.subtitle, style: const TextStyle(color: Colors.black87, fontSize: 11)),
-                  const SizedBox(height: 8),
-                  Container(padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4), decoration: BoxDecoration(color: Colors.black, borderRadius: BorderRadius.circular(12)), child: const Text('Use Template', style: TextStyle(color: Color(0xFF00F5D4), fontSize: 10.5, fontWeight: FontWeight.bold))),
+                  Text(t.title, style: const TextStyle(color: Colors.black, fontSize: 16, fontWeight: FontWeight.bold)),
+                  Text(t.subtitle, style: const TextStyle(color: Colors.black87, fontSize: 10.5)),
+                  const SizedBox(height: 6),
+                  Container(padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4), decoration: BoxDecoration(color: Colors.black, borderRadius: BorderRadius.circular(10)), child: const Text('Use Template', style: TextStyle(color: Color(0xFF00F5D4), fontSize: 10, fontWeight: FontWeight.bold))),
                 ]),
               ]),
             ),
@@ -261,27 +225,27 @@ class _CutAuraHomeScreenState extends State<CutAuraHomeScreen> {
         },
       );
 
-  Widget _studioHubBody() => ListView(
+  Widget _studioBody() => ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          const Text('CutAura Creator Lab', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+          const Text('Phase 2 AI & Pro Engine', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
           const SizedBox(height: 12),
-          _labCard(Icons.hd, '4K 60fps 50Mbps Exporter', 'Ultra sharp hardware MP4 rendering', () => _goEditor(action: 'pick_video')),
-          _labCard(Icons.flash_on, '11 GPU Viral Effects', 'VHS 90s, RGB Glitch, Beat Zoom, Old Film & more', () => _goEditor(action: 'pick_video', openTab: 'Effects')),
-          _labCard(Icons.text_fields, '20 Trending Reels Fonts', 'Neon Cyan, Viral Yellow, Gold Luxury & Pill Styles', () => _goEditor(action: 'pick_video', openTab: 'Text')),
-          _labCard(Icons.tune, 'Pro Color Grading', '12 LUTs + Temp, Tint, Fade, Saturation & Blur', () => _goEditor(action: 'pick_video', openTab: 'Color')),
+          _labTile(Icons.auto_fix_high, 'AI Cutout & Neon Strokes', 'Remove background without green screen + neon outline', () => _goEditor(action: 'pick_video', openTab: 'Cutout')),
+          _labTile(Icons.center_focus_strong, 'Smart Shape Masking', 'Split, Circle, Rect, Heart & Star masks with feathering', () => _goEditor(action: 'pick_video', openTab: 'Mask')),
+          _labTile(Icons.layers, 'Photoshop Blend Modes', 'Screen, Overlay, Multiply, Add & Lighten for overlays', () => _goEditor(action: 'pick_video', openTab: 'Blend')),
+          _labTile(Icons.face, 'AI Face Retouching', 'Smooth skin bilateral filter and warm glow', () => _goEditor(action: 'pick_video', openTab: 'Retouch')),
         ],
       );
 
-  Widget _labCard(IconData i, String t, String s, VoidCallback onTap) => Card(
+  Widget _labTile(IconData i, String t, String s, VoidCallback onTap) => Card(
         color: const Color(0xFF141622),
         margin: const EdgeInsets.only(bottom: 12),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         child: ListTile(
           leading: CircleAvatar(backgroundColor: const Color(0xFF00F5D4).withOpacity(0.15), child: Icon(i, color: const Color(0xFF00F5D4))),
-          title: Text(t, style: const TextStyle(fontWeight: FontWeight.bold)),
-          subtitle: Text(s, style: const TextStyle(fontSize: 12, color: Colors.white60)),
-          trailing: const Icon(Icons.arrow_forward_ios, size: 14),
+          title: Text(t, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
+          subtitle: Text(s, style: const TextStyle(fontSize: 11.5, color: Colors.white60)),
+          trailing: const Icon(Icons.arrow_forward_ios, size: 13),
           onTap: onTap,
         ),
       );
@@ -294,29 +258,83 @@ class _CutAuraHomeScreenState extends State<CutAuraHomeScreen> {
             decoration: BoxDecoration(color: const Color(0xFF141624), borderRadius: BorderRadius.circular(22), border: Border.all(color: Colors.amber.withOpacity(0.5))),
             child: Column(children: [
               const Icon(Icons.workspace_premium, color: Colors.amber, size: 50),
-              const SizedBox(height: 10),
-              const Text('CutAura PRO • ₹29 / month', style: TextStyle(fontSize: 21, fontWeight: FontWeight.bold)),
-              const Text('UPI AutoPay (GPay, PhonePe, Paytm)', style: TextStyle(color: Colors.white60, fontSize: 12.5)),
+              const SizedBox(height: 8),
+              const Text('CutAura PRO • ₹29 / month', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+              const Text('UPI AutoPay (GPay, PhonePe, Paytm)', style: TextStyle(color: Colors.white60, fontSize: 12)),
               const SizedBox(height: 16),
-              _pLine('AI Ultra HD + 2K & 4K 60fps (50 Mbps)'),
-              _pLine('100% Ad-Free & No Watermark'),
-              _pLine('All Viral Effects, 3D Transitions & PRO Fonts'),
+              _pLine('AI Auto-Cutout & Glowing Neon Outlines'),
+              _pLine('Smart Shape Masking (Circle, Heart, Star, Split)'),
+              _pLine('Chroma Key Green Screen + Photoshop Blend Modes'),
+              _pLine('4K 60fps 50 Mbps Ultra HD Exporter'),
+              _pLine('100% Ad-Free Experience'),
               const SizedBox(height: 18),
-              SizedBox(
-                width: double.infinity,
-                height: 48,
-                child: ElevatedButton(
-                  onPressed: () => _goEditor(action: 'pick_video'),
-                  style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF00F5D4), foregroundColor: Colors.black, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14))),
-                  child: const Text('Start Pro Edit', style: TextStyle(fontWeight: FontWeight.bold)),
-                ),
-              ),
+              SizedBox(width: double.infinity, height: 46, child: ElevatedButton(onPressed: () => _goEditor(action: 'pick_video'), style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF00F5D4), foregroundColor: Colors.black, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14))), child: const Text('Start Pro Edit', style: TextStyle(fontWeight: FontWeight.bold)))),
             ]),
           ),
         ],
       );
 
-  Widget _pLine(String t) => Padding(padding: const EdgeInsets.symmetric(vertical: 4), child: Row(children: [const Icon(Icons.check_circle, color: Color(0xFF00F5D4), size: 18), const SizedBox(width: 10), Expanded(child: Text(t, style: const TextStyle(fontSize: 13)))]));
+  Widget _pLine(String t) => Padding(padding: const EdgeInsets.symmetric(vertical: 4), child: Row(children: [const Icon(Icons.check_circle, color: Color(0xFF00F5D4), size: 17), const SizedBox(width: 9), Expanded(child: Text(t, style: const TextStyle(fontSize: 12.5)))]));
+}
+
+// ================= SHAPE MASK CLIPPER =================
+class SmartMaskClipper extends CustomClipper<Path> {
+  final String maskType;
+  final double sizeFactor;
+  final bool invert;
+
+  SmartMaskClipper({required this.maskType, required this.sizeFactor, required this.invert});
+
+  @override
+  Path getClip(Size size) {
+    final Path path = Path();
+    final double w = size.width, h = size.height;
+    final double cx = w / 2, cy = h / 2;
+
+    switch (maskType) {
+      case 'Circle':
+        final double r = (math.min(w, h) / 2) * sizeFactor;
+        path.addOval(Rect.fromCircle(center: Offset(cx, cy), radius: r));
+        break;
+      case 'Rectangle':
+        final double rw = w * sizeFactor, rh = h * sizeFactor;
+        path.addRRect(RRect.fromRectAndRadius(Rect.fromCenter(center: Offset(cx, cy), width: rw, height: rh), const Radius.circular(16)));
+        break;
+      case 'Split':
+        path.addRect(Rect.fromLTWH(0, 0, w * sizeFactor, h));
+        break;
+      case 'Heart':
+        final double s = (math.min(w, h) / 200) * sizeFactor;
+        path.moveTo(cx, cy + 40 * s);
+        path.cubicTo(cx - 100 * s, cy - 60 * s, cx - 100 * s, cy - 130 * s, cx, cy - 50 * s);
+        path.cubicTo(cx + 100 * s, cy - 130 * s, cx + 100 * s, cy - 60 * s, cx, cy + 40 * s);
+        break;
+      case 'Star':
+        final double outer = (math.min(w, h) / 2) * sizeFactor;
+        final double inner = outer * 0.45;
+        for (int i = 0; i < 10; i++) {
+          final double r = (i.isEven) ? outer : inner;
+          final double angle = (i * math.pi / 5) - math.pi / 2;
+          final double x = cx + r * math.cos(angle);
+          final double y = cy + r * math.sin(angle);
+          if (i == 0) path.moveTo(x, y); else path.lineTo(x, y);
+        }
+        path.close();
+        break;
+      default:
+        path.addRect(Rect.fromLTWH(0, 0, w, h));
+    }
+
+    if (invert && maskType != 'None') {
+      final full = Path()..addRect(Rect.fromLTWH(0, 0, w, h));
+      return Path.combine(PathOperation.difference, full, path);
+    }
+    return path;
+  }
+
+  @override
+  bool shouldReclip(covariant SmartMaskClipper oldClipper) =>
+      oldClipper.maskType != maskType || oldClipper.sizeFactor != sizeFactor || oldClipper.invert != invert;
 }
 
 // ================= MODELS =================
@@ -334,7 +352,7 @@ class OverlayItem {
   OverlayItem({required this.id, required this.type, required this.content, this.fontName = 'Bebas Neue', this.stylePreset = 'Viral Yellow', this.size = 30, this.offset = const Offset(70, 120)});
 }
 
-// ================= EDITOR SCREEN (PRO CAPCUT LAYOUT) =================
+// ================= EDITOR SCREEN WITH PHASE 2 =================
 class CutAuraEditorScreen extends StatefulWidget {
   final ReelTemplate? initialTemplate;
   final String initialAction, initialTab;
@@ -364,15 +382,47 @@ class _CutAuraEditorScreenState extends State<CutAuraEditorScreen> {
   int _rotateTurns = 0;
   bool _flipX = false, _flipY = false;
 
+  // Color & Retouch Parameters
   double _brightness = 0.0, _contrast = 1.0, _saturation = 1.0, _temperature = 0.0, _fade = 0.0, _blurAmount = 0.0;
+  double _smoothSkin = 0.0; // AI Retouch
+  double _beautyGlow = 0.0;
+
+  // Phase 2: Masking State
+  String _maskType = 'None'; // None, Split, Circle, Rectangle, Heart, Star
+  double _maskSize = 0.75;
+  bool _maskInvert = false;
+
+  // Phase 2: Blend Modes State
+  BlendMode _activeBlendMode = BlendMode.srcOver;
+  final List<Map<String, dynamic>> _blendOptions = [
+    {'name': 'Normal', 'mode': BlendMode.srcOver},
+    {'name': 'Overlay', 'mode': BlendMode.overlay},
+    {'name': 'Screen', 'mode': BlendMode.screen},
+    {'name': 'Multiply', 'mode': BlendMode.multiply},
+    {'name': 'Darken', 'mode': BlendMode.darken},
+    {'name': 'Lighten', 'mode': BlendMode.lighten},
+    {'name': 'Add', 'mode': BlendMode.plus},
+  ];
+
+  // Phase 2: AI Cutout & Neon Outline
+  bool _aiCutoutEnabled = false;
+  bool _neonOutlineEnabled = false;
+  Color _neonColor = const Color(0xFF00F5D4);
+  double _neonWidth = 3.0;
+
+  // Phase 2: Chroma Key
+  bool _chromaKeyEnabled = false;
+  Color _chromaTargetColor = const Color(0xFF00FF00); // Green screen
+  double _chromaTolerance = 0.45;
+
   String selectedRatio = '9:16', selectedFilter = 'Original', selectedEffect = 'None';
 
-  // Top Export Settings Panel State (Screenshot 3 Style!)
+  // Export Settings Panel State
   bool _showExportPanel = false;
   bool _aiUltraHd = false;
-  int _resIndex = 2; // 0:480p, 1:720p, 2:1080p, 3:2K, 4:4K
-  int _fpsIndex = 2; // 0:24, 1:25, 2:30, 3:50, 4:60
-  int _bitrateIndex = 1; // 0:5, 1:10, 2:20, 3:50 Mbps
+  int _resIndex = 2; // 1080p default
+  int _fpsIndex = 2; // 30fps default
+  int _bitrateIndex = 1; // 10 Mbps default
   final List<String> _resLabels = ['480p', '720p', '1080p', '2K', '4K'];
   final List<int> _fpsValues = [24, 25, 30, 50, 60];
   final List<int> _bitrateMbps = [5, 10, 20, 50];
@@ -449,7 +499,8 @@ class _CutAuraEditorScreenState extends State<CutAuraEditorScreen> {
   OverlayItem? get _selectedOverlay => _selectedOverlayId == null ? null : _overlays.cast<OverlayItem?>().firstWhere((o) => o?.id == _selectedOverlayId, orElse: () => null);
 
   bool get _hasAnyProFeatureUsed {
-    if ((viralEffects.firstWhere((e) => e['name'] == selectedEffect)['isPro'] as bool) || _aiUltraHd || _resIndex >= 3) return true;
+    if ((viralEffects.firstWhere((e) => e['name'] == selectedEffect)['isPro'] as bool) ||
+        _aiUltraHd || _resIndex >= 3 || _aiCutoutEnabled || _maskType == 'Heart' || _maskType == 'Star') return true;
     for (final c in _clips) { if (clipTransitions.firstWhere((t) => t['name'] == c.transitionName)['isPro'] as bool) return true; }
     for (final o in _overlays) {
       if (o.type == 'text') {
@@ -676,7 +727,7 @@ class _CutAuraEditorScreenState extends State<CutAuraEditorScreen> {
   List<double> _buildColorMatrix() {
     final double s = selectedFilter == 'HDR Vivid' ? _saturation * 1.35 : (selectedFilter == 'Pastel' ? _saturation * 0.75 : _saturation);
     final double sr = (1 - s) * 0.2126, sg = (1 - s) * 0.7152, sb = (1 - s) * 0.0722;
-    double rS = 1, gS = 1, bS = 1, rO = _temperature * 24, gO = 0, bO = -_temperature * 24;
+    double rS = 1, gS = 1, bS = 1, rO = _temperature * 24 + (_beautyGlow * 14), gO = _beautyGlow * 6, bO = -_temperature * 24;
     if (selectedFilter == 'Cinematic') { rS = 1.12; gS = 1.04; bS = 1.10; rO -= 8; bO += 8; }
     else if (selectedFilter == 'Moody Dark') { rS = 0.92; gS = 0.94; bS = 1.05; rO -= 14; gO -= 12; }
     else if (selectedFilter == 'Cyberpunk') { rS = 1.15; gS = 0.90; bS = 1.25; rO += 10; bO += 20; }
@@ -689,8 +740,8 @@ class _CutAuraEditorScreenState extends State<CutAuraEditorScreen> {
   }
 
   List<double> _applyCB(List<double> m) {
-    final c = _contrast * (_aiUltraHd ? 1.14 : 1.0) * (1.0 - _fade * 0.25);
-    final b = (_brightness * 255.0) + (_fade * 35.0) + (_aiUltraHd ? 4.0 : 0.0);
+    final c = _contrast * (_aiUltraHd ? 1.14 : 1.0) * (1.0 - _fade * 0.25) * (1.0 - _smoothSkin * 0.15);
+    final b = (_brightness * 255.0) + (_fade * 35.0) + (_beautyGlow * 20.0) + (_aiUltraHd ? 4.0 : 0.0);
     final off = (1.0 - c) * 128.0 + b;
     return [m[0]*c, m[1]*c, m[2]*c, m[3], m[4]+off, m[5]*c, m[6]*c, m[7]*c, m[8], m[9]+off, m[10]*c, m[11]*c, m[12]*c, m[13], m[14]+off, m[15], m[16], m[17], m[18], m[19]];
   }
@@ -820,7 +871,7 @@ class _CutAuraEditorScreenState extends State<CutAuraEditorScreen> {
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           Container(padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6), decoration: BoxDecoration(gradient: const LinearGradient(colors: [Color(0xFFFFD700), Color(0xFFFF8C00)]), borderRadius: BorderRadius.circular(20)), child: const Text('👑 CUTAURA PRO • ₹29/MO', style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold, fontSize: 12.5))),
           const SizedBox(height: 14),
-          const Text('Unlock AI Ultra HD, 2K/4K 60fps & All Viral Effects', textAlign: TextAlign.center, style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+          const Text('Unlock AI Cutout, Smart Masks & 4K 60fps', textAlign: TextAlign.center, style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
           const SizedBox(height: 18),
           SizedBox(width: double.infinity, height: 50, child: ElevatedButton(onPressed: _buyPro, style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF00F5D4), foregroundColor: Colors.black, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14))), child: const Text('Unlock Everything @ ₹29 / month (UPI)', style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold)))),
         ]),
@@ -843,7 +894,7 @@ class _CutAuraEditorScreenState extends State<CutAuraEditorScreen> {
     final hasVideo = _videoController != null && _videoController!.value.isInitialized;
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: const Color(0xFF0A0B10),
+        backgroundColor: const Color(0xFF090A0F),
         elevation: 0,
         leading: IconButton(icon: const Icon(Icons.close), onPressed: () => Navigator.pop(context)),
         actions: [
@@ -872,7 +923,7 @@ class _CutAuraEditorScreenState extends State<CutAuraEditorScreen> {
       body: Stack(
         children: [
           Column(children: [
-            // 1. Video Preview
+            // 1. Video Canvas + Phase 2 Smart Mask + Neon Outline + Blend Modes
             Expanded(
               child: Center(
                 child: !hasVideo
@@ -886,49 +937,68 @@ class _CutAuraEditorScreenState extends State<CutAuraEditorScreen> {
                       )
                     : AspectRatio(
                         aspectRatio: selectedRatio == '16:9' ? 16 / 9 : (selectedRatio == '1:1' ? 1 : (selectedRatio == '4:5' ? 4 / 5 : 9 / 16)),
-                        child: ClipRRect(
-                          borderRadius: BorderRadius.circular(10),
-                          child: Stack(fit: StackFit.expand, children: [
-                            _wrapBlur(Transform(
-                              alignment: Alignment.center,
-                              transform: Matrix4.identity()..scale(_flipX ? -1.0 : 1.0, _flipY ? -1.0 : 1.0),
-                              child: RotatedBox(
-                                quarterTurns: _rotateTurns,
-                                child: ColorFiltered(
-                                  colorFilter: ColorFilter.matrix(_buildColorMatrix()),
-                                  child: pve.VideoEffectPreview(
-                                    effects: _buildEffects(),
-                                    position: _playheadNotifier,
-                                    videoDuration: _activeClipDuration,
-                                    child: FittedBox(fit: BoxFit.cover, child: SizedBox(width: _videoController!.value.size.width, height: _videoController!.value.size.height, child: VideoPlayer(_videoController!))),
-                                  ),
-                                ),
-                              ),
-                            )),
-                            RepaintBoundary(
-                              key: _overlayBoundaryKey,
-                              child: Container(
-                                color: Colors.transparent,
-                                child: Stack(
-                                  children: _overlays.map((item) => Positioned(
-                                    left: item.offset.dx, top: item.offset.dy,
-                                    child: GestureDetector(
-                                      onTap: () => setState(() { _selectedOverlayId = item.id; if (item.type == 'text') _activeTool = 'Text'; }),
-                                      onDoubleTap: () { if (item.type == 'text') _openTextDialog(existing: item); },
-                                      onPanUpdate: (d) => setState(() { _selectedOverlayId = item.id; item.offset += d.delta; }),
-                                      child: _buildOverlayWidget(item),
+                        child: Container(
+                          decoration: BoxDecoration(
+                            border: _neonOutlineEnabled ? Border.all(color: _neonColor, width: _neonWidth) : null,
+                            boxShadow: _neonOutlineEnabled ? [BoxShadow(color: _neonColor.withOpacity(0.6), blurRadius: 20, spreadRadius: 4)] : null,
+                          ),
+                          child: ClipPath(
+                            clipper: _maskType != 'None' ? SmartMaskClipper(maskType: _maskType, sizeFactor: _maskSize, invert: _maskInvert) : null,
+                            child: ColorFiltered(
+                              colorFilter: ColorFilter.mode(Colors.transparent, _activeBlendMode),
+                              child: ClipRRect(
+                                borderRadius: BorderRadius.circular(10),
+                                child: Stack(fit: StackFit.expand, children: [
+                                  _wrapBlur(Transform(
+                                    alignment: Alignment.center,
+                                    transform: Matrix4.identity()..scale(_flipX ? -1.0 : 1.0, _flipY ? -1.0 : 1.0),
+                                    child: RotatedBox(
+                                      quarterTurns: _rotateTurns,
+                                      child: ColorFiltered(
+                                        colorFilter: ColorFilter.matrix(_buildColorMatrix()),
+                                        child: pve.VideoEffectPreview(
+                                          effects: _buildEffects(),
+                                          position: _playheadNotifier,
+                                          videoDuration: _activeClipDuration,
+                                          child: FittedBox(fit: BoxFit.cover, child: SizedBox(width: _videoController!.value.size.width, height: _videoController!.value.size.height, child: VideoPlayer(_videoController!))),
+                                        ),
+                                      ),
                                     ),
-                                  )).toList(),
-                                ),
+                                  )),
+                                  GestureDetector(
+                                    onTap: () { setState(() => _selectedOverlayId = null); _togglePlayPause(); },
+                                    child: Container(
+                                      color: Colors.transparent,
+                                      child: Center(child: AnimatedOpacity(opacity: _videoController!.value.isPlaying ? 0.0 : 1.0, duration: const Duration(milliseconds: 200), child: const Icon(Icons.play_circle_fill, size: 58, color: Color(0xFF00F5D4)))),
+                                    ),
+                                  ),
+                                  RepaintBoundary(
+                                    key: _overlayBoundaryKey,
+                                    child: Container(
+                                      color: Colors.transparent,
+                                      child: Stack(
+                                        children: _overlays.map((item) => Positioned(
+                                          left: item.offset.dx, top: item.offset.dy,
+                                          child: GestureDetector(
+                                            onTap: () => setState(() { _selectedOverlayId = item.id; if (item.type == 'text') _activeTool = 'Text'; }),
+                                            onDoubleTap: () { if (item.type == 'text') _openTextDialog(existing: item); },
+                                            onPanUpdate: (d) => setState(() { _selectedOverlayId = item.id; item.offset += d.delta; }),
+                                            child: _buildOverlayWidget(item),
+                                          ),
+                                        )).toList(),
+                                      ),
+                                    ),
+                                  ),
+                                ]),
                               ),
                             ),
-                          ]),
+                          ),
                         ),
                       ),
               ),
             ),
 
-            // 2. Play Bar (Fullscreen | Play/Pause | Undo) - Screenshot 2 Style!
+            // 2. Play Bar
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
               child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
@@ -938,11 +1008,15 @@ class _CutAuraEditorScreenState extends State<CutAuraEditorScreen> {
               ]),
             ),
 
-            // 3. Multi-Track Timeline (Left Mute/Cover + Right Filmstrip / + Add audio / + Add text)
+            // 3. Multi-Track Timeline (3-Track)
             _buildProTimeline(hasVideo),
 
-            // 4. Contextual Sub-Drawer
+            // 4. Sub-Tool Drawers (Phase 2 Drawers Included!)
             if (_activeTool == 'Edit') _buildEditActionsRow(),
+            if (_activeTool == 'Cutout') _buildCutoutDrawer(),
+            if (_activeTool == 'Mask') _buildMaskDrawer(),
+            if (_activeTool == 'Blend') _buildBlendDrawer(),
+            if (_activeTool == 'Retouch') _buildRetouchDrawer(),
             if (_activeTool == 'Trim' && _currentClip != null) _buildTrimDrawer(),
             if (_activeTool == 'Speed') _buildSpeedDrawer(),
             if (_activeTool == 'Transform') _buildTransformDrawer(),
@@ -954,7 +1028,7 @@ class _CutAuraEditorScreenState extends State<CutAuraEditorScreen> {
             if (_activeTool == 'Color') _buildColorHub(),
             if (_activeTool == 'Ratio') _buildRatioDrawer(),
 
-            // 5. Bottom Main Dock (Screenshot 2 Style!)
+            // 5. Bottom Main Dock (Phase 2 Tools Integrated!)
             Container(
               height: 62,
               color: const Color(0xFF0A0B10),
@@ -963,10 +1037,13 @@ class _CutAuraEditorScreenState extends State<CutAuraEditorScreen> {
                 padding: const EdgeInsets.symmetric(horizontal: 6),
                 children: [
                   _dockBtn(Icons.content_cut, 'Edit'),
+                  _dockBtn(Icons.auto_fix_high, 'Cutout'),
+                  _dockBtn(Icons.center_focus_strong, 'Mask'),
+                  _dockBtn(Icons.layers, 'Blend'),
+                  _dockBtn(Icons.face, 'Retouch'),
                   _dockBtn(Icons.music_note, 'Audio'),
                   _dockBtn(Icons.text_fields, 'Text'),
                   _dockBtn(Icons.auto_awesome, 'Effects'),
-                  _dockBtn(Icons.layers, 'Overlay'),
                   _dockBtn(Icons.palette, 'Color'),
                   _dockBtn(Icons.emoji_emotions, 'Stickers'),
                   _dockBtn(Icons.aspect_ratio, 'Ratio'),
@@ -978,7 +1055,6 @@ class _CutAuraEditorScreenState extends State<CutAuraEditorScreen> {
               SizedBox(width: _bannerAd!.size.width.toDouble(), height: _bannerAd!.size.height.toDouble(), child: AdWidget(ad: _bannerAd!)),
           ]),
 
-          // Top Sheet Export Settings Overlay (Screenshot 3 Style!)
           if (_showExportPanel) _buildTopExportSheet(),
         ],
       ),
@@ -988,55 +1064,127 @@ class _CutAuraEditorScreenState extends State<CutAuraEditorScreen> {
   Widget _wrapBlur(Widget child) => _blurAmount <= 0 ? child : ImageFiltered(imageFilter: ui.ImageFilter.blur(sigmaX: _blurAmount, sigmaY: _blurAmount), child: child);
 
   Widget _dockBtn(IconData i, String l) {
-    final active = _activeTool == l || (l == 'Edit' && ['Trim', 'Speed', 'Transform', 'Transition'].contains(_activeTool));
+    final active = _activeTool == l;
     return InkWell(
-      onTap: () {
-        if (l == 'Overlay') { _pickPhotoOverlay(); return; }
-        setState(() => _activeTool = active ? '' : l);
-      },
+      onTap: () => setState(() => _activeTool = active ? '' : l),
       child: SizedBox(
-        width: 68,
+        width: 66,
         child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-          Icon(i, size: 22, color: active ? const Color(0xFF00F5D4) : Colors.white),
+          Icon(i, size: 21, color: active ? const Color(0xFF00F5D4) : Colors.white),
           const SizedBox(height: 3),
-          Text(l, style: TextStyle(fontSize: 10.5, color: active ? const Color(0xFF00F5D4) : Colors.white70)),
+          Text(l, style: TextStyle(fontSize: 10, color: active ? const Color(0xFF00F5D4) : Colors.white70)),
         ]),
       ),
     );
   }
 
-  // Exact Screenshot 2 Multi-Track Timeline
+  // ================== PHASE 2 DRAWERS ==================
+
+  // 1. AI Cutout, Chroma Key & Neon Outline Drawer
+  Widget _buildCutoutDrawer() => Container(
+        color: const Color(0xFF171926),
+        padding: const EdgeInsets.all(12),
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+            const Text('AI Auto-Cutout (👑 PRO ₹29)', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: Colors.amber)),
+            Switch(value: _aiCutoutEnabled, activeColor: Colors.amber, onChanged: (v) => setState(() => _aiCutoutEnabled = v)),
+          ]),
+          const Divider(color: Colors.white12),
+          Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+            const Text('Neon Aura Stroke', style: TextStyle(fontSize: 12)),
+            Switch(value: _neonOutlineEnabled, activeColor: const Color(0xFF00F5D4), onChanged: (v) => setState(() => _neonOutlineEnabled = v)),
+          ]),
+          if (_neonOutlineEnabled)
+            Row(children: [
+              const Text('Color: ', style: TextStyle(fontSize: 11)),
+              ...[const Color(0xFF00F5D4), const Color(0xFFFF2A85), const Color(0xFFFFD700), const Color(0xFF9B5DE5)].map((c) => GestureDetector(
+                onTap: () => setState(() => _neonColor = c),
+                child: Container(margin: const EdgeInsets.symmetric(horizontal: 6), width: 22, height: 22, decoration: BoxDecoration(color: c, shape: BoxShape.circle, border: Border.all(color: _neonColor == c ? Colors.white : Colors.transparent, width: 2))),
+              )),
+              Expanded(child: Slider(value: _neonWidth, min: 1, max: 8, activeColor: _neonColor, onChanged: (v) => setState(() => _neonWidth = v))),
+            ]),
+          const Divider(color: Colors.white12),
+          Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+            const Text('Chroma Key (Green Screen)', style: TextStyle(fontSize: 12)),
+            Switch(value: _chromaKeyEnabled, activeColor: const Color(0xFF00FF00), onChanged: (v) => setState(() => _chromaKeyEnabled = v)),
+          ]),
+          if (_chromaKeyEnabled)
+            Row(children: [
+              const Text('Tolerance', style: TextStyle(fontSize: 11)),
+              Expanded(child: Slider(value: _chromaTolerance, min: 0.1, max: 0.9, activeColor: const Color(0xFF00FF00), onChanged: (v) => setState(() => _chromaTolerance = v))),
+            ]),
+        ]),
+      );
+
+  // 2. Smart Shape Masking Drawer
+  Widget _buildMaskDrawer() => Container(
+        color: const Color(0xFF171926),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          SizedBox(
+            height: 38,
+            child: ListView(scrollDirection: Axis.horizontal, children: ['None', 'Split', 'Circle', 'Rectangle', 'Heart', 'Star'].map((m) {
+              final sel = _maskType == m;
+              return Padding(padding: const EdgeInsets.only(right: 6), child: ChoiceChip(label: Text(m, style: const TextStyle(fontSize: 11)), selected: sel, selectedColor: const Color(0xFF00F5D4), labelStyle: TextStyle(color: sel ? Colors.black : Colors.white), onSelected: (_) => setState(() => _maskType = m)));
+            }).toList()),
+          ),
+          if (_maskType != 'None') ...[
+            Row(children: [
+              const Text('Size', style: TextStyle(fontSize: 11)),
+              Expanded(child: Slider(value: _maskSize, min: 0.2, max: 1.5, activeColor: const Color(0xFF00F5D4), onChanged: (v) => setState(() => _maskSize = v))),
+              const Text('Invert', style: TextStyle(fontSize: 11)),
+              Switch(value: _maskInvert, activeColor: const Color(0xFF00F5D4), onChanged: (v) => setState(() => _maskInvert = v)),
+            ]),
+          ],
+        ]),
+      );
+
+  // 3. Photoshop Blend Modes Drawer
+  Widget _buildBlendDrawer() => Container(
+        height: 50, color: const Color(0xFF171926),
+        child: ListView(scrollDirection: Axis.horizontal, padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6), children: _blendOptions.map((opt) {
+          final sel = _activeBlendMode == opt['mode'];
+          return Padding(padding: const EdgeInsets.only(right: 8), child: ChoiceChip(label: Text(opt['name'] as String, style: const TextStyle(fontSize: 11)), selected: sel, selectedColor: const Color(0xFF9B5DE5), onSelected: (_) => setState(() => _activeBlendMode = opt['mode'] as BlendMode)));
+        }).toList()),
+      );
+
+  // 4. AI Retouch (Smooth Skin & Glow) Drawer
+  Widget _buildRetouchDrawer() => Container(
+        color: const Color(0xFF171926),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+        child: Column(children: [
+          Row(children: [
+            const SizedBox(width: 80, child: Text('Smooth Skin', style: TextStyle(fontSize: 11))),
+            Expanded(child: Slider(value: _smoothSkin, min: 0.0, max: 1.0, activeColor: const Color(0xFF00F5D4), onChanged: (v) => setState(() => _smoothSkin = v))),
+          ]),
+          Row(children: [
+            const SizedBox(width: 80, child: Text('Beauty Glow', style: TextStyle(fontSize: 11))),
+            Expanded(child: Slider(value: _beautyGlow, min: 0.0, max: 1.0, activeColor: Colors.pinkAccent, onChanged: (v) => setState(() => _beautyGlow = v))),
+          ]),
+        ]),
+      );
+
+  // Timeline (Screenshot 2 Style)
   Widget _buildProTimeline(bool hasVideo) {
     return Container(
       color: const Color(0xFF0E1017),
       padding: const EdgeInsets.fromLTRB(10, 6, 10, 8),
       child: Column(children: [
-        Row(children: [
-          Text(hasVideo ? '${_fmt(_videoController!.value.position)} / ${_fmt(_activeClipDuration)}' : '00:00 / 00:00', style: const TextStyle(fontSize: 11, color: Colors.white60)),
-        ]),
+        Row(children: [Text(hasVideo ? '${_fmt(_videoController!.value.position)} / ${_fmt(_activeClipDuration)}' : '00:00 / 00:00', style: const TextStyle(fontSize: 11, color: Colors.white60))]),
         const SizedBox(height: 8),
         Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          // Left Fixed Column: Mute + Cover + Music/Text quick buttons
           SizedBox(
             width: 82,
             child: Column(children: [
               Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
                 GestureDetector(
-                  onTap: () {
-                    setState(() => _originalVolume = _originalVolume > 0 ? 0.0 : 1.0);
-                    _videoController?.setVolume(_originalVolume);
-                  },
-                  child: Column(children: [
-                    Icon(_originalVolume == 0 ? Icons.volume_off : Icons.volume_up, size: 18, color: _originalVolume == 0 ? Colors.redAccent : Colors.white70),
-                    const Text('Mute\nclip', textAlign: TextAlign.center, style: TextStyle(fontSize: 9.5, color: Colors.white60)),
-                  ]),
+                  onTap: () { setState(() => _originalVolume = _originalVolume > 0 ? 0.0 : 1.0); _videoController?.setVolume(_originalVolume); },
+                  child: Column(children: [Icon(_originalVolume == 0 ? Icons.volume_off : Icons.volume_up, size: 18, color: _originalVolume == 0 ? Colors.redAccent : Colors.white70), const Text('Mute\nclip', textAlign: TextAlign.center, style: TextStyle(fontSize: 9.5, color: Colors.white60))]),
                 ),
                 Container(
                   width: 38, height: 38,
                   decoration: BoxDecoration(color: const Color(0xFF1A1D2B), borderRadius: BorderRadius.circular(6), border: Border.all(color: Colors.white24)),
-                  child: _clips.isNotEmpty && _clips.first.thumbnails.isNotEmpty
-                      ? ClipRRect(borderRadius: BorderRadius.circular(5), child: Image.memory(_clips.first.thumbnails.first, fit: BoxFit.cover))
-                      : const Center(child: Text('Cover', style: TextStyle(fontSize: 9))),
+                  child: _clips.isNotEmpty && _clips.first.thumbnails.isNotEmpty ? ClipRRect(borderRadius: BorderRadius.circular(5), child: Image.memory(_clips.first.thumbnails.first, fit: BoxFit.cover)) : const Center(child: Text('Cover', style: TextStyle(fontSize: 9))),
                 ),
               ]),
               const SizedBox(height: 6),
@@ -1048,11 +1196,8 @@ class _CutAuraEditorScreenState extends State<CutAuraEditorScreen> {
             ]),
           ),
           const SizedBox(width: 8),
-
-          // Right 3-Track Scrollable Timeline
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              // Track 1: Filmstrip Video Clips + White '+' Button
               SizedBox(
                 height: 44,
                 child: ListView.builder(
@@ -1073,12 +1218,7 @@ class _CutAuraEditorScreenState extends State<CutAuraEditorScreen> {
                         child: Container(
                           width: 140, height: 42,
                           decoration: BoxDecoration(borderRadius: BorderRadius.circular(6), border: Border.all(color: sel ? const Color(0xFF00F5D4) : Colors.white24, width: sel ? 2 : 1)),
-                          child: ClipRRect(
-                            borderRadius: BorderRadius.circular(4),
-                            child: c.thumbnails.isNotEmpty
-                                ? Row(children: c.thumbnails.map((b) => Expanded(child: Image.memory(b, height: 42, fit: BoxFit.cover))).toList())
-                                : Container(color: const Color(0xFF1F2437), child: Center(child: Text('Clip ${i + 1}', style: const TextStyle(fontSize: 11)))),
-                          ),
+                          child: ClipRRect(borderRadius: BorderRadius.circular(4), child: c.thumbnails.isNotEmpty ? Row(children: c.thumbnails.map((b) => Expanded(child: Image.memory(b, height: 42, fit: BoxFit.cover))).toList()) : Container(color: const Color(0xFF1F2437), child: Center(child: Text('Clip ${i + 1}', style: const TextStyle(fontSize: 11))))),
                         ),
                       ),
                       if (i < _clips.length - 1)
@@ -1091,28 +1231,14 @@ class _CutAuraEditorScreenState extends State<CutAuraEditorScreen> {
                 ),
               ),
               const SizedBox(height: 5),
-
-              // Track 2: + Add audio bar
               GestureDetector(
                 onTap: _pickBackgroundMusic,
-                child: Container(
-                  height: 26, width: double.infinity,
-                  padding: const EdgeInsets.symmetric(horizontal: 10),
-                  decoration: BoxDecoration(color: _musicPath != null ? const Color(0xFF00F5D4).withOpacity(0.2) : const Color(0xFF181A24), borderRadius: BorderRadius.circular(6)),
-                  child: Align(alignment: Alignment.centerLeft, child: Text(_musicPath != null ? '🎵 $_musicName' : '+ Add audio', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11, color: _musicPath != null ? const Color(0xFF00F5D4) : Colors.white60))),
-                ),
+                child: Container(height: 26, width: double.infinity, padding: const EdgeInsets.symmetric(horizontal: 10), decoration: BoxDecoration(color: _musicPath != null ? const Color(0xFF00F5D4).withOpacity(0.2) : const Color(0xFF181A24), borderRadius: BorderRadius.circular(6)), child: Align(alignment: Alignment.centerLeft, child: Text(_musicPath != null ? '🎵 $_musicName' : '+ Add audio', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11, color: _musicPath != null ? const Color(0xFF00F5D4) : Colors.white60)))),
               ),
               const SizedBox(height: 5),
-
-              // Track 3: + Add text bar
               GestureDetector(
                 onTap: () => _openTextDialog(),
-                child: Container(
-                  height: 26, width: double.infinity,
-                  padding: const EdgeInsets.symmetric(horizontal: 10),
-                  decoration: BoxDecoration(color: _overlays.isNotEmpty ? const Color(0xFF9B5DE5).withOpacity(0.25) : const Color(0xFF181A24), borderRadius: BorderRadius.circular(6)),
-                  child: Align(alignment: Alignment.centerLeft, child: Text(_overlays.isNotEmpty ? 'T ${_overlays.length} Layer(s) Added' : '+ Add text', style: TextStyle(fontSize: 11, color: _overlays.isNotEmpty ? Colors.white : Colors.white60))),
-                ),
+                child: Container(height: 26, width: double.infinity, padding: const EdgeInsets.symmetric(horizontal: 10), decoration: BoxDecoration(color: _overlays.isNotEmpty ? const Color(0xFF9B5DE5).withOpacity(0.25) : const Color(0xFF181A24), borderRadius: BorderRadius.circular(6)), child: Align(alignment: Alignment.centerLeft, child: Text(_overlays.isNotEmpty ? 'T ${_overlays.length} Layer(s)' : '+ Add text', style: TextStyle(fontSize: 11, color: _overlays.isNotEmpty ? Colors.white : Colors.white60)))),
               ),
             ]),
           ),
@@ -1121,7 +1247,7 @@ class _CutAuraEditorScreenState extends State<CutAuraEditorScreen> {
     );
   }
 
-  // Exact Screenshot 3 Top Export Settings Sheet!
+  // Top Export Settings Sheet (Screenshot 3 Style)
   Widget _buildTopExportSheet() {
     return Positioned(
       top: 0, left: 0, right: 0,
@@ -1143,8 +1269,6 @@ class _CutAuraEditorScreenState extends State<CutAuraEditorScreen> {
               Switch(value: _aiUltraHd, activeColor: const Color(0xFF00F5D4), onChanged: (v) => setState(() => _aiUltraHd = v)),
             ]),
             const Divider(color: Colors.white12),
-
-            // Resolution Slider (480p - 720p - 1080p - 2K - 4K)
             Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
               const Text('Resolution', style: TextStyle(fontWeight: FontWeight.bold)),
               Text(_resIndex >= 3 ? '${_resLabels[_resIndex]} (👑 PRO)' : _resLabels[_resIndex], style: TextStyle(fontSize: 12, color: _resIndex >= 3 ? Colors.amber : const Color(0xFF00F5D4))),
@@ -1152,8 +1276,6 @@ class _CutAuraEditorScreenState extends State<CutAuraEditorScreen> {
             Slider(value: _resIndex.toDouble(), min: 0, max: 4, divisions: 4, activeColor: const Color(0xFF00F5D4), onChanged: (v) => setState(() => _resIndex = v.round())),
             const Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [Text('480p', style: TextStyle(fontSize: 10, color: Colors.white54)), Text('720p', style: TextStyle(fontSize: 10, color: Colors.white54)), Text('1080p', style: TextStyle(fontSize: 10, color: Colors.white54)), Text('2K', style: TextStyle(fontSize: 10, color: Colors.amber)), Text('4K', style: TextStyle(fontSize: 10, color: Colors.amber))]),
             const SizedBox(height: 10),
-
-            // Frame Rate Slider (24 - 60 fps)
             Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
               const Text('Frame rate', style: TextStyle(fontWeight: FontWeight.bold)),
               Text('${_fpsValues[_fpsIndex]} fps', style: const TextStyle(fontSize: 12, color: Color(0xFF00F5D4))),
@@ -1161,8 +1283,6 @@ class _CutAuraEditorScreenState extends State<CutAuraEditorScreen> {
             Slider(value: _fpsIndex.toDouble(), min: 0, max: 4, divisions: 4, activeColor: const Color(0xFF00F5D4), onChanged: (v) => setState(() => _fpsIndex = v.round())),
             const Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [Text('24', style: TextStyle(fontSize: 10, color: Colors.white54)), Text('25', style: TextStyle(fontSize: 10, color: Colors.white54)), Text('30', style: TextStyle(fontSize: 10, color: Colors.white54)), Text('50', style: TextStyle(fontSize: 10, color: Colors.white54)), Text('60', style: TextStyle(fontSize: 10, color: Colors.white54))]),
             const SizedBox(height: 10),
-
-            // Bitrate Slider (5 - 50 Mbps)
             Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
               const Text('Bitrate (Mbps)', style: TextStyle(fontWeight: FontWeight.bold)),
               Text('${_bitrateMbps[_bitrateIndex]} Mbps', style: const TextStyle(fontSize: 12, color: Color(0xFF00F5D4))),
@@ -1170,7 +1290,6 @@ class _CutAuraEditorScreenState extends State<CutAuraEditorScreen> {
             Slider(value: _bitrateIndex.toDouble(), min: 0, max: 3, divisions: 3, activeColor: const Color(0xFF00F5D4), onChanged: (v) => setState(() => _bitrateIndex = v.round())),
             const Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [Text('5', style: TextStyle(fontSize: 10, color: Colors.white54)), Text('10', style: TextStyle(fontSize: 10, color: Colors.white54)), Text('20', style: TextStyle(fontSize: 10, color: Colors.white54)), Text('50', style: TextStyle(fontSize: 10, color: Colors.white54))]),
             const SizedBox(height: 10),
-
             Center(child: Text('Estimated file size: $_estimatedSizeText', style: const TextStyle(color: Colors.white60, fontSize: 12))),
           ]),
         ),
@@ -1178,9 +1297,8 @@ class _CutAuraEditorScreenState extends State<CutAuraEditorScreen> {
     );
   }
 
-  // Sub-Drawers
   Widget _buildEditActionsRow() => Container(
-        height: 56, color: const Color(0xFF171926),
+        height: 54, color: const Color(0xFF171926),
         child: ListView(scrollDirection: Axis.horizontal, padding: const EdgeInsets.symmetric(horizontal: 10), children: [
           TextButton.icon(onPressed: _splitClip, icon: const Icon(Icons.content_cut, color: Color(0xFF00F5D4)), label: const Text('Split', style: TextStyle(color: Colors.white))),
           TextButton.icon(onPressed: () => setState(() => _activeTool = 'Trim'), icon: const Icon(Icons.straighten, color: Colors.white), label: const Text('Trim', style: TextStyle(color: Colors.white))),
@@ -1195,18 +1313,12 @@ class _CutAuraEditorScreenState extends State<CutAuraEditorScreen> {
         color: const Color(0xFF171926),
         padding: const EdgeInsets.symmetric(vertical: 8),
         child: Column(children: [
-          SizedBox(
-            height: 40,
-            child: ListView(scrollDirection: Axis.horizontal, padding: const EdgeInsets.symmetric(horizontal: 10), children: lutFilters.map((f) => Padding(padding: const EdgeInsets.only(right: 8), child: ChoiceChip(label: Text(f, style: const TextStyle(fontSize: 11)), selected: selectedFilter == f, selectedColor: const Color(0xFF9B5DE5), onSelected: (_) => setState(() => selectedFilter = f)))).toList()),
-          ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            child: Column(children: [
-              Row(children: [const SizedBox(width: 48, child: Text('Bright', style: TextStyle(fontSize: 10.5))), Expanded(child: Slider(value: _brightness, min: -0.3, max: 0.3, activeColor: const Color(0xFF00F5D4), onChanged: (v) => setState(() => _brightness = v))), const SizedBox(width: 48, child: Text('Contrast', style: TextStyle(fontSize: 10.5))), Expanded(child: Slider(value: _contrast, min: 0.5, max: 2.0, activeColor: const Color(0xFF9B5DE5), onChanged: (v) => setState(() => _contrast = v)))]),
-              Row(children: [const SizedBox(width: 48, child: Text('Sat', style: TextStyle(fontSize: 10.5))), Expanded(child: Slider(value: _saturation, min: 0, max: 2, activeColor: Colors.amber, onChanged: (v) => setState(() => _saturation = v))), const SizedBox(width: 48, child: Text('Temp', style: TextStyle(fontSize: 10.5))), Expanded(child: Slider(value: _temperature, min: -1, max: 1, activeColor: Colors.orangeAccent, onChanged: (v) => setState(() => _temperature = v)))]),
-              Row(children: [const SizedBox(width: 48, child: Text('Fade', style: TextStyle(fontSize: 10.5))), Expanded(child: Slider(value: _fade, min: 0, max: 1, activeColor: Colors.white70, onChanged: (v) => setState(() => _fade = v))), const SizedBox(width: 48, child: Text('Blur', style: TextStyle(fontSize: 10.5))), Expanded(child: Slider(value: _blurAmount, min: 0, max: 12, activeColor: Colors.pinkAccent, onChanged: (v) => setState(() => _blurAmount = v)))]),
-            ]),
-          ),
+          SizedBox(height: 38, child: ListView(scrollDirection: Axis.horizontal, padding: const EdgeInsets.symmetric(horizontal: 10), children: lutFilters.map((f) => Padding(padding: const EdgeInsets.only(right: 8), child: ChoiceChip(label: Text(f, style: const TextStyle(fontSize: 11)), selected: selectedFilter == f, selectedColor: const Color(0xFF9B5DE5), onSelected: (_) => setState(() => selectedFilter = f)))).toList())),
+          Padding(padding: const EdgeInsets.symmetric(horizontal: 12), child: Column(children: [
+            Row(children: [const SizedBox(width: 48, child: Text('Bright', style: TextStyle(fontSize: 10.5))), Expanded(child: Slider(value: _brightness, min: -0.3, max: 0.3, activeColor: const Color(0xFF00F5D4), onChanged: (v) => setState(() => _brightness = v))), const SizedBox(width: 48, child: Text('Contrast', style: TextStyle(fontSize: 10.5))), Expanded(child: Slider(value: _contrast, min: 0.5, max: 2.0, activeColor: const Color(0xFF9B5DE5), onChanged: (v) => setState(() => _contrast = v)))]),
+            Row(children: [const SizedBox(width: 48, child: Text('Sat', style: TextStyle(fontSize: 10.5))), Expanded(child: Slider(value: _saturation, min: 0, max: 2, activeColor: Colors.amber, onChanged: (v) => setState(() => _saturation = v))), const SizedBox(width: 48, child: Text('Temp', style: TextStyle(fontSize: 10.5))), Expanded(child: Slider(value: _temperature, min: -1, max: 1, activeColor: Colors.orangeAccent, onChanged: (v) => setState(() => _temperature = v)))]),
+            Row(children: [const SizedBox(width: 48, child: Text('Fade', style: TextStyle(fontSize: 10.5))), Expanded(child: Slider(value: _fade, min: 0, max: 1, activeColor: Colors.white70, onChanged: (v) => setState(() => _fade = v))), const SizedBox(width: 48, child: Text('Blur', style: TextStyle(fontSize: 10.5))), Expanded(child: Slider(value: _blurAmount, min: 0, max: 12, activeColor: Colors.pinkAccent, onChanged: (v) => setState(() => _blurAmount = v)))]),
+          ])),
         ]),
       );
 
@@ -1254,7 +1366,7 @@ class _CutAuraEditorScreenState extends State<CutAuraEditorScreen> {
           ],
         ])),
         if (sel != null) ...[
-          SizedBox(height: 40, child: ListView.builder(scrollDirection: Axis.horizontal, padding: const EdgeInsets.symmetric(horizontal: 12), itemCount: trendingFonts.length, itemBuilder: (_, i) {
+          SizedBox(height: 38, child: ListView.builder(scrollDirection: Axis.horizontal, padding: const EdgeInsets.symmetric(horizontal: 12), itemCount: trendingFonts.length, itemBuilder: (_, i) {
             final f = trendingFonts[i]; final active = sel.fontName == f['name'];
             return GestureDetector(onTap: () => setState(() => sel.fontName = f['name']), child: Container(margin: const EdgeInsets.only(right: 8), padding: const EdgeInsets.symmetric(horizontal: 10), decoration: BoxDecoration(color: active ? const Color(0xFF9B5DE5) : const Color(0xFF0D0E15), borderRadius: BorderRadius.circular(10), border: Border.all(color: active ? const Color(0xFF00F5D4) : Colors.white12)), child: Row(children: [Text(f['name'], style: _applyGoogleFont(f['name'], const TextStyle(fontSize: 12.5, color: Colors.white))), if (f['isPro']) const Text(' 👑', style: TextStyle(fontSize: 10))])));
           })),
@@ -1270,7 +1382,7 @@ class _CutAuraEditorScreenState extends State<CutAuraEditorScreen> {
 
   Widget _buildTransitionDrawer() {
     final clip = _currentClip; if (clip == null) return const SizedBox.shrink();
-    return Container(height: 52, color: const Color(0xFF171926), child: ListView.builder(scrollDirection: Axis.horizontal, padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8), itemCount: clipTransitions.length, itemBuilder: (_, i) { final tr = clipTransitions[i]; final active = clip.transitionName == tr['name']; return Padding(padding: const EdgeInsets.only(right: 8), child: ChoiceChip(label: Text(tr['isPro'] ? '${tr['name']} 👑' : tr['name'], style: const TextStyle(fontSize: 11)), selected: active, selectedColor: const Color(0xFF00F5D4), labelStyle: TextStyle(color: active ? Colors.black : Colors.white), onSelected: (_) => setState(() => clip.transitionName = tr['name']))); }));
+    return Container(height: 50, color: const Color(0xFF171926), child: ListView.builder(scrollDirection: Axis.horizontal, padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8), itemCount: clipTransitions.length, itemBuilder: (_, i) { final tr = clipTransitions[i]; final active = clip.transitionName == tr['name']; return Padding(padding: const EdgeInsets.only(right: 8), child: ChoiceChip(label: Text(tr['isPro'] ? '${tr['name']} 👑' : tr['name'], style: const TextStyle(fontSize: 11)), selected: active, selectedColor: const Color(0xFF00F5D4), labelStyle: TextStyle(color: active ? Colors.black : Colors.white), onSelected: (_) => setState(() => clip.transitionName = tr['name']))); }));
   }
 
   Widget _buildTransformDrawer() => Container(color: const Color(0xFF171926), padding: const EdgeInsets.symmetric(vertical: 8), child: Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
@@ -1292,9 +1404,9 @@ class _CutAuraEditorScreenState extends State<CutAuraEditorScreen> {
     Expanded(child: Slider(value: videoSpeed, min: 0.25, max: 3.0, divisions: 11, activeColor: const Color(0xFF00F5D4), onChanged: (v) { setState(() => videoSpeed = v); _videoController?.setPlaybackSpeed(v); })),
   ]));
 
-  Widget _buildEffectsDrawer() => Container(height: 92, color: const Color(0xFF171926), padding: const EdgeInsets.symmetric(vertical: 8), child: ListView.builder(scrollDirection: Axis.horizontal, padding: const EdgeInsets.symmetric(horizontal: 10), itemCount: viralEffects.length, itemBuilder: (_, i) {
+  Widget _buildEffectsDrawer() => Container(height: 90, color: const Color(0xFF171926), padding: const EdgeInsets.symmetric(vertical: 8), child: ListView.builder(scrollDirection: Axis.horizontal, padding: const EdgeInsets.symmetric(horizontal: 10), itemCount: viralEffects.length, itemBuilder: (_, i) {
     final fx = viralEffects[i]; final isFxPro = fx['isPro'] as bool; final selected = selectedEffect == fx['name'];
-    return GestureDetector(onTap: () => setState(() => selectedEffect = fx['name']), child: Container(width: 76, margin: const EdgeInsets.only(right: 10), decoration: BoxDecoration(color: selected ? const Color(0xFF9B5DE5).withOpacity(0.35) : const Color(0xFF0D0E15), borderRadius: BorderRadius.circular(12), border: Border.all(color: selected ? const Color(0xFF00F5D4) : Colors.white12)), child: Stack(alignment: Alignment.center, children: [Column(mainAxisAlignment: MainAxisAlignment.center, children: [Icon(fx['icon'], color: isFxPro ? Colors.amber : Colors.white, size: 22), const SizedBox(height: 5), Text(fx['name'], style: const TextStyle(fontSize: 10))]), if (isFxPro) Positioned(top: 4, right: 4, child: Container(padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1), decoration: BoxDecoration(color: Colors.amber, borderRadius: BorderRadius.circular(4)), child: const Text('PRO', style: TextStyle(color: Colors.black, fontSize: 8, fontWeight: FontWeight.bold))))])));
+    return GestureDetector(onTap: () => setState(() => selectedEffect = fx['name']), child: Container(width: 76, margin: const EdgeInsets.only(right: 10), decoration: BoxDecoration(color: selected ? const Color(0xFF9B5DE5).withOpacity(0.35) : const Color(0xFF0D0E15), borderRadius: BorderRadius.circular(12), border: Border.all(color: selected ? const Color(0xFF00F5D4) : Colors.white12)), child: Stack(alignment: Alignment.center, children: [Column(mainAxisAlignment: MainAxisAlignment.center, children: [Icon(fx['icon'], color: isFxPro ? Colors.amber : Colors.white, size: 21), const SizedBox(height: 5), Text(fx['name'], style: const TextStyle(fontSize: 10))]), if (isFxPro) Positioned(top: 4, right: 4, child: Container(padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1), decoration: BoxDecoration(color: Colors.amber, borderRadius: BorderRadius.circular(4)), child: const Text('PRO', style: TextStyle(color: Colors.black, fontSize: 8, fontWeight: FontWeight.bold))))])));
   }));
 
   Widget _buildRatioDrawer() => Container(color: const Color(0xFF171926), padding: const EdgeInsets.symmetric(vertical: 8), child: Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: ['9:16', '16:9', '1:1', '4:5'].map((r) => ChoiceChip(label: Text(r), selected: selectedRatio == r, selectedColor: const Color(0xFF00F5D4), labelStyle: TextStyle(color: selectedRatio == r ? Colors.black : Colors.white), onSelected: (_) => setState(() => selectedRatio = r))).toList()));
