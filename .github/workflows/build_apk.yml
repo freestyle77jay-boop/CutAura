@@ -8,6 +8,8 @@ on:
 jobs:
   build_apk:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
 
@@ -30,10 +32,14 @@ jobs:
           rm -rf lib
           cp -r /tmp/src/lib lib
 
-      - name: Configure Permissions, AdMob & Lint Fix
+      - name: Configure Permissions, AdMob & All Fixes
         run: |
           cat << 'EOF' > /tmp/configure.py
-          import glob, re
+          import glob, os, re
+
+          ps = open("pubspec.yaml").read()
+          ps = re.sub(r"google_mobile_ads:\s*\^?[0-9.]+", "google_mobile_ads: ^9.3.0", ps)
+          open("pubspec.yaml", "w").write(ps)
 
           p = "android/app/src/main/AndroidManifest.xml"
           s = open(p).read()
@@ -69,6 +75,14 @@ jobs:
                       count=1,
                   )
               open(gp, "w").write(gs)
+
+          for gf in ["android/settings.gradle.kts", "android/build.gradle.kts", "android/settings.gradle", "android/build.gradle"]:
+              if os.path.exists(gf):
+                  txt = open(gf).read()
+                  if "maven-central.storage-download.googleapis.com" not in txt:
+                      mirror = 'maven { url = uri("https://maven-central.storage-download.googleapis.com/maven2/") }' if gf.endswith(".kts") else 'maven { url "https://maven-central.storage-download.googleapis.com/maven2/" }'
+                      txt = txt.replace("mavenCentral()", mirror + "\n        mavenCentral()")
+                      open(gf, "w").write(txt)
           EOF
           python3 /tmp/configure.py
 
@@ -76,9 +90,12 @@ jobs:
         run: |
           flutter pub get
           flutter build apk --release --no-shrink
+          cp build/app/outputs/flutter-apk/app-release.apk CutAura.apk
 
-      - name: Upload CutAura APK
-        uses: actions/upload-artifact@v4
+      - name: Create Direct APK Download Link
+        uses: softprops/action-gh-release@v2
         with:
-          name: CutAura-Release-APK
-          path: build/app/outputs/flutter-apk/app-release.apk
+          tag_name: v1.0.${{ github.run_number }}
+          name: CutAura App v1.0.${{ github.run_number }}
+          files: CutAura.apk
+          make_latest: true
