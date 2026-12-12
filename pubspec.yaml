@@ -17,7 +17,7 @@ dependencies:
   video_player: ^2.9.2
   path_provider: ^2.1.5
   gal: ^3.0.0
-  google_mobile_ads: ^9.0.0
+  google_mobile_ads: ^9.3.0
   in_app_purchase: ^3.3.2
 
 flutter:
