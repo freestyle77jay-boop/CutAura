@@ -32,7 +32,7 @@ jobs:
           rm -rf lib
           cp -r /tmp/src/lib lib
 
-      - name: Configure Permissions, AdMob & All Fixes
+      - name: Configure Permissions, AdMob & Crash Fix
         run: |
           cat << 'EOF' > /tmp/configure.py
           import glob, os, re
@@ -53,13 +53,26 @@ jobs:
           )
           if "READ_MEDIA_VIDEO" not in s:
               s = s.replace("<application", perms + "\n    <application", 1)
-          admob = (
+          extra_meta = (
               '        <meta-data\n'
               '            android:name="com.google.android.gms.ads.APPLICATION_ID"\n'
               '            android:value="ca-app-pub-3940256099942544~3347511713" />\n'
+              '        <meta-data\n'
+              '            android:name="com.google.android.gms.ads.DELAY_APP_MEASUREMENT_INIT"\n'
+              '            android:value="true" />\n'
+              '        <meta-data\n'
+              '            android:name="io.flutter.embedding.android.EnableImpeller"\n'
+              '            android:value="false" />\n'
           )
           if "APPLICATION_ID" not in s:
-              s = s.replace("</application>", admob + "\n    </application>", 1)
+              s = s.replace("</application>", extra_meta + "\n    </application>", 1)
+          elif "EnableImpeller" not in s:
+              impeller_only = (
+                  '        <meta-data\n'
+                  '            android:name="io.flutter.embedding.android.EnableImpeller"\n'
+                  '            android:value="false" />\n'
+              )
+              s = s.replace("</application>", impeller_only + "\n    </application>", 1)
           s = s.replace('android:label="cutaura"', 'android:label="CutAura"', 1)
           open(p, "w").write(s)
 
