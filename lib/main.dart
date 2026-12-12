@@ -14,12 +14,10 @@ import 'package:path_provider/path_provider.dart';
 import 'package:pro_video_editor/pro_video_editor.dart' as pve;
 import 'package:video_player/video_player.dart';
 
-void main() async {
+void main() {
   WidgetsFlutterBinding.ensureInitialized();
-  await MobileAds.instance.initialize();
   runApp(const CutAuraApp());
 }
-
 class CutAuraApp extends StatelessWidget {
   const CutAuraApp({super.key});
 
@@ -207,14 +205,23 @@ class _CutAuraEditorScreenState extends State<CutAuraEditorScreen> {
     {'label': 'Reverse', 'icon': Icons.replay},
   ];
 
-  @override
+@override
   void initState() {
     super.initState();
-    _initBilling();
-    if (!isProUser) {
-      _loadBannerAd();
-      _loadRewardedAd();
-    }
+    _initAdsAndBillingSafe();
+  }
+
+  Future<void> _initAdsAndBillingSafe() async {
+    try {
+      _initBilling();
+    } catch (_) {}
+    try {
+      await MobileAds.instance.initialize();
+      if (!isProUser && mounted) {
+        _loadBannerAd();
+        _loadRewardedAd();
+      }
+    } catch (_) {}
   }
 
   ClipSegmentItem? get _currentClip =>
