@@ -14,6 +14,33 @@ jobs:
       - uses: subosito/flutter-action@v2
         with:
           channel: 'stable'
+
+      - name: Clean main.dart Launcher
+        run: |
+          cat << 'EOF' > lib/main.dart
+          import 'package:flutter/material.dart';
+          import 'home_and_models.dart';
+          export 'editor_screen.dart';
+
+          void main() {
+            WidgetsFlutterBinding.ensureInitialized();
+            runApp(const CutAuraApp());
+          }
+
+          class CutAuraApp extends StatelessWidget {
+            const CutAuraApp({super.key});
+            @override
+            Widget build(BuildContext context) {
+              return MaterialApp(
+                title: 'CutAura',
+                debugShowCheckedModeBanner: false,
+                theme: ThemeData.light().copyWith(scaffoldBackgroundColor: Colors.white, primaryColor: Colors.black),
+                home: const CutAuraHomeScreen(),
+              );
+            }
+          }
+          EOF
+
       - name: Create Android Project
         run: |
           mkdir -p /tmp/src
@@ -23,10 +50,17 @@ jobs:
           cp /tmp/src/pubspec.yaml pubspec.yaml
           rm -rf lib
           cp -r /tmp/src/lib lib
+
       - name: Black Logo, Permissions & Fixes
         run: |
           cat << 'EOF' > /tmp/configure.py
           import glob, os, re, struct, zlib
+
+          ps = open("pubspec.yaml").read()
+          ps = re.sub(r"google_mobile_ads:\s*\^?[0-9.]+", "google_mobile_ads: ^9.3.0", ps)
+          if "audioplayers:" not in ps:
+              ps = ps.replace("dependencies:\n", "dependencies:\n  audioplayers: ^6.6.0\n", 1)
+          open("pubspec.yaml", "w").write(ps)
 
           def make_black_logo(size):
               rows = []
@@ -83,13 +117,16 @@ jobs:
               open(gp, "w").write(gs)
           EOF
           python3 /tmp/configure.py
-      - run: |
+
+      - name: Build CutAura APK
+        run: |
           flutter pub get
           flutter build apk --release --no-shrink
           cp build/app/outputs/flutter-apk/app-release.apk CutAura.apk
+
       - uses: softprops/action-gh-release@v2
         with:
           tag_name: v3.0.${{ github.run_number }}
-          name: CutAura Phase 3 v3.0.${{ github.run_number }}
+          name: CutAura Pro v3.0.${{ github.run_number }}
           files: CutAura.apk
           make_latest: true
