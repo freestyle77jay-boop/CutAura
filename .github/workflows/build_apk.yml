@@ -1,10 +1,5 @@
 name: Build CutAura APK
-
-on:
-  push:
-    branches: [ main, master ]
-  workflow_dispatch:
-
+on: [push, workflow_dispatch]
 jobs:
   build_apk:
     runs-on: ubuntu-latest
@@ -12,17 +7,14 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@v4
-
       - uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
           java-version: '17'
-
       - uses: subosito/flutter-action@v2
         with:
           channel: 'stable'
-
-      - name: Create Android Project Structure
+      - name: Create Android Project
         run: |
           mkdir -p /tmp/src
           cp pubspec.yaml /tmp/src/pubspec.yaml
@@ -31,82 +23,29 @@ jobs:
           cp /tmp/src/pubspec.yaml pubspec.yaml
           rm -rf lib
           cp -r /tmp/src/lib lib
-
-      - name: Configure Android Crash Fix & Crash Screen
+      - name: Black Logo, Permissions & Fixes
         run: |
           cat << 'EOF' > /tmp/configure.py
-          import glob, os, re
+          import glob, os, re, struct, zlib
 
-          ps = open("pubspec.yaml").read()
-          ps = re.sub(r"google_mobile_ads:\s*\^?[0-9.]+", "google_mobile_ads: ^9.3.0", ps)
-          open("pubspec.yaml", "w").write(ps)
+          def make_black_logo(size):
+              rows = []
+              cx, cy, r = size * 0.5, size * 0.5, size * 0.28
+              for y in range(size):
+                  row = bytearray([0])
+                  for x in range(size):
+                      nx, ny = (x - cx) / r, (y - cy) / r
+                      in_tri = (-0.65 <= nx <= 0.85) and (abs(ny) <= (0.85 - nx) * 0.62)
+                      in_cut = abs(ny - 0.15 * nx) < 0.09
+                      row.extend((255, 255, 255, 255) if (in_tri and not in_cut) else (0, 0, 0, 255))
+                  rows.append(bytes(row))
+              def ck(t, d): return struct.pack("!I", len(d)) + t + d + struct.pack("!I", zlib.crc32(t + d) & 0xffffffff)
+              return b"\x89PNG\r\n\x1a\n" + ck(b"IHDR", struct.pack("!IIBBBBB", size, size, 8, 6, 0, 0, 0)) + ck(b"IDAT", zlib.compress(b"".join(rows), 9)) + ck(b"IEND", b"")
 
-          main_kts = glob.glob("android/app/src/main/kotlin/**/MainActivity.kt", recursive=True)
-          kdir = os.path.dirname(main_kts[0])
-          pkg_line = open(main_kts[0]).readline().strip()
-
-          app_kt = f"""{pkg_line}
-
-          import android.content.Context
-          import android.content.Intent
-          import android.os.Process
-          import io.flutter.app.FlutterApplication
-          import java.io.PrintWriter
-          import java.io.StringWriter
-          import kotlin.system.exitProcess
-
-          class CutAuraApplication : FlutterApplication() {{
-              override fun attachBaseContext(base: Context) {{
-                  super.attachBaseContext(base)
-                  val oldHandler = Thread.getDefaultUncaughtExceptionHandler()
-                  Thread.setDefaultUncaughtExceptionHandler {{ thread, throwable ->
-                      try {{
-                          val sw = StringWriter()
-                          throwable.printStackTrace(PrintWriter(sw))
-                          val intent = Intent(this, CrashActivity::class.java).apply {{
-                              putExtra("error", sw.toString().take(3500))
-                              addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
-                          }}
-                          startActivity(intent)
-                          Process.killProcess(Process.myPid())
-                          exitProcess(1)
-                      }} catch (_: Throwable) {{
-                          oldHandler?.uncaughtException(thread, throwable)
-                      }}
-                  }}
-              }}
-          }}
-          """
-          open(os.path.join(kdir, "CutAuraApplication.kt"), "w").write("\n".join(line[10:] if line.startswith("          ") else line for line in app_kt.splitlines()))
-
-          crash_kt = f"""{pkg_line}
-
-          import android.app.Activity
-          import android.graphics.Color
-          import android.os.Bundle
-          import android.widget.ScrollView
-          import android.widget.TextView
-
-          class CrashActivity : Activity() {{
-              override fun onCreate(savedInstanceState: Bundle?) {{
-                  super.onCreate(savedInstanceState)
-                  val err = intent.getStringExtra("error") ?: "Unknown Error"
-                  val tv = TextView(this).apply {{
-                      text = "CutAura Error (Screenshot bhejein):\\n\\n" + err
-                      setTextColor(Color.WHITE)
-                      setPadding(40, 80, 40, 40)
-                      textSize = 13f
-                      setTextIsSelectable(true)
-                  }}
-                  val sv = ScrollView(this).apply {{
-                      setBackgroundColor(Color.parseColor("#141624"))
-                      addView(tv)
-                  }}
-                  setContentView(sv)
-              }}
-          }}
-          """
-          open(os.path.join(kdir, "CrashActivity.kt"), "w").write("\n".join(line[10:] if line.startswith("          ") else line for line in crash_kt.splitlines()))
+          sizes = {"mdpi": 48, "hdpi": 72, "xhdpi": 96, "xxhdpi": 144, "xxxhdpi": 192}
+          for icon_path in glob.glob("android/app/src/main/res/mipmap-*/ic_launcher.png"):
+              sz = next((v for k, v in sizes.items() if k in icon_path), 192)
+              open(icon_path, "wb").write(make_black_logo(sz))
 
           p = "android/app/src/main/AndroidManifest.xml"
           s = open(p).read()
@@ -120,22 +59,14 @@ jobs:
           )
           if "READ_MEDIA_VIDEO" not in s:
               s = s.replace("<application", perms + "\n    <application", 1)
-          s = s.replace('android:name="${applicationName}"', 'android:name=".CutAuraApplication"', 1)
           s = s.replace('android:label="cutaura"', 'android:label="CutAura"', 1)
-          extra = (
-              '        <activity android:name=".CrashActivity" android:exported="false" />\n'
-              '        <meta-data\n'
-              '            android:name="com.google.android.gms.ads.APPLICATION_ID"\n'
-              '            android:value="ca-app-pub-3940256099942544~3347511713" />\n'
-              '        <meta-data\n'
-              '            android:name="com.google.android.gms.ads.DELAY_APP_MEASUREMENT_INIT"\n'
-              '            android:value="true" />\n'
-              '        <meta-data\n'
-              '            android:name="io.flutter.embedding.android.EnableImpeller"\n'
-              '            android:value="false" />\n'
+          meta = (
+              '        <meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="ca-app-pub-3940256099942544~3347511713" />\n'
+              '        <meta-data android:name="com.google.android.gms.ads.DELAY_APP_MEASUREMENT_INIT" android:value="true" />\n'
+              '        <meta-data android:name="io.flutter.embedding.android.EnableImpeller" android:value="false" />\n'
           )
-          if "CrashActivity" not in s:
-              s = s.replace("</application>", extra + "\n    </application>", 1)
+          if "APPLICATION_ID" not in s:
+              s = s.replace("</application>", meta + "\n    </application>", 1)
           open(p, "w").write(s)
 
           for gp in glob.glob("android/app/build.gradle*"):
@@ -147,40 +78,18 @@ jobs:
                       gs = re.sub(r"defaultConfig\s*\{", "defaultConfig {\n        multiDexEnabled = true", gs, count=1)
                   if "isMinifyEnabled" not in gs:
                       gs = re.sub(r"release\s*\{", "release {\n            isMinifyEnabled = false\n            isShrinkResources = false", gs, count=1)
-              else:
-                  if "multiDexEnabled" not in gs:
-                      gs = re.sub(r"defaultConfig\s*\{", "defaultConfig {\n        multiDexEnabled true", gs, count=1)
-                  if "minifyEnabled" not in gs:
-                      gs = re.sub(r"release\s*\{", "release {\n            minifyEnabled false\n            shrinkResources false", gs, count=1)
               if "checkReleaseBuilds" not in gs:
-                  gs = re.sub(
-                      r"android\s*\{",
-                      "android {\n    lint {\n        checkReleaseBuilds = false\n        abortOnError = false\n    }",
-                      gs,
-                      count=1,
-                  )
+                  gs = re.sub(r"android\s*\{", "android {\n    lint {\n        checkReleaseBuilds = false\n        abortOnError = false\n    }", gs, count=1)
               open(gp, "w").write(gs)
-
-          for gf in ["android/settings.gradle.kts", "android/build.gradle.kts", "android/settings.gradle", "android/build.gradle"]:
-              if os.path.exists(gf):
-                  txt = open(gf).read()
-                  if "maven-central.storage-download.googleapis.com" not in txt:
-                      mirror = 'maven { url = uri("https://maven-central.storage-download.googleapis.com/maven2/") }' if gf.endswith(".kts") else 'maven { url "https://maven-central.storage-download.googleapis.com/maven2/" }'
-                      txt = txt.replace("mavenCentral()", mirror + "\n        mavenCentral()")
-                      open(gf, "w").write(txt)
           EOF
           python3 /tmp/configure.py
-
-      - name: Build CutAura APK
-        run: |
+      - run: |
           flutter pub get
           flutter build apk --release --no-shrink
           cp build/app/outputs/flutter-apk/app-release.apk CutAura.apk
-
-      - name: Create Direct APK Download Link
-        uses: softprops/action-gh-release@v2
+      - uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.0.${{ github.run_number }}
-          name: CutAura App v1.0.${{ github.run_number }}
+          tag_name: v3.0.${{ github.run_number }}
+          name: CutAura Phase 3 v3.0.${{ github.run_number }}
           files: CutAura.apk
           make_latest: true
